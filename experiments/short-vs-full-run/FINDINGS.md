@@ -23,18 +23,12 @@ Inspected on `main` (`1988d487cd940e3ba7a3c627726b4738699bc413`) before writing 
   - `scripts/run_budget_validity.py` defines 7 concrete `ArchitectureSpec` entries spanning all 6 buildable families (`SHORTLIST` + `REJECTED_NONCONV`) with `batch_size=32`, `loss="cross_entropy"`.
   - `dlens.tools._rank_validity` provides tie-aware `kendall_tau_b` and `spearman_rho`.
 
-## Existing Committed Run Outputs
+## Existing Committed Run Outputs (Real DeepLense Data)
 
-- `docs/broader_search/e4_budget_validity.json` (4 shortlist specs at 10 vs 25 epochs), `e4_shortlist_50ep.json` (4 shortlist specs at 10 vs 50 epochs), and `e4_rejected_{10,25,50}ep.json` (3 non-conv specs at 10, 25, 50 epochs) — recorded on 7,200 train / 1,800 val real `DeepLenseSim` Model_I data (`seed=0`).
-- `docs/agent_reliability/e4_paper_run.json` (1,800/1,800) and `e4_expB_pilot.json` (7,200/1,800) — recorded on real `DeepLenseSim` Model_I data (`seed=0`).
-- These JSONs cannot be re-run locally without the raw `.npy` dataset, though their published accuracies can be cross-checked with `dlens.tools._rank_validity.{kendall_tau_b, spearman_rho}`.
+- `docs/broader_search/e4_budget_validity.json` (4 shortlist specs at 10 vs 25 epochs), `docs/broader_search/e4_shortlist_50ep.json` (4 shortlist specs at 10 vs 50 epochs), and `docs/broader_search/e4_rejected_{10,25,50}ep.json` (3 non-conv specs at 10, 25, 50 epochs) — recorded on 7,200 train / 1,800 val real `DeepLenseSim` Model_I data (`seed=0`). Note: `e4_budget_validity.json` and `e4_shortlist_50ep.json` record 10-epoch `val_accuracy` but omit 10-epoch `macro_auc` for the 4 shortlist models.
+- `docs/agent_reliability/e4_paper_run.json` (1,800 train / 1,800 val, `train_small`, `seed=0`) and `docs/agent_reliability/e4_expB_pilot.json` (7,200 train / 1,800 val, `seed=0`) — recorded on real `DeepLenseSim` Model_I data and include both 10-epoch and 25-epoch `val_accuracy` and `macro_auc`. (These two files live under `docs/agent_reliability/`, not `docs/broader_search/`.)
+- These JSONs cannot be re-trained locally without the raw `.npy` dataset, so their rank correlations are computed directly via `experiments/short-vs-full-run/analyze_real_runs.py` using `dlens.tools._rank_validity.{kendall_tau_b, spearman_rho}`.
 
-## Chosen Experiment
+## Earlier `MockBackend` Run (Synthetic Harness Validation Only — NOT a DeepLense Result)
 
-Using only shipped, unmodified repo code:
-1. Generate a deterministic synthetic `Model_II` (64×64) 3-class dataset (`no_sub`, `cdm`, `vortex`; 80 images/class = 240 total) via `MockBackend` and split it 80/20 via `scripts/prepare_deeplense_dataset.py --seed 0` (192 train / 48 val) inside a temporary directory (no binaries committed). (`Model_II` 64×64 was used for the completed 7-model run after `equivariant_c4_mid` on `Model_I` 150×150 timed out at epoch 23/30 after 34m16s on MPS.)
-2. Train all 7 architecture specs from `scripts/run_budget_validity.py` (`SHORTLIST` + `REJECTED_NONCONV`, all 6 families) twice with `seed=0` using `TorchTrainBackend` + `TorchInferBackend` + `compute_analysis`:
-   - **Full run:** `TrainingConfig(loss="cross_entropy", epochs=30, batch_size=32)` (`TrainingConfig` default `epochs=30`).
-   - **Short run:** `TrainingConfig(loss="cross_entropy", epochs=8, batch_size=32)` (~1/4 of 30 epochs).
-3. Measure `val_accuracy` and `macro_auc` at both budgets and compute tie-aware `kendall_tau_b` and `spearman_rho` between the 8-epoch and 30-epoch rankings.
-4. Separately record the recomputed `kendall_tau_b` and `spearman_rho` across the repo's existing published 7-model real-data E4 JSONs (clearly separated from the newly trained synthetic run).
+The earlier `run_experiment.py` run generated 192 train / 48 val synthetic `Model_II` (64×64) images via `MockBackend` and trained all 7 specs for 8 vs 30 epochs on MPS. **That run is a harness validation on synthetic data only — it is NOT a DeepLense result** and should not be cited as evidence about real strong-lensing architecture ranking. (`Model_I` 150×150 timed out at epoch 23/30 on `equivariant_c4_mid` after 34m16s on MPS.)
