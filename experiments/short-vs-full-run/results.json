@@ -1,0 +1,201 @@
+{
+  "environment": {
+    "python": "3.12.13",
+    "torch": "2.13.0",
+    "device": "mps",
+    "git_head": "1988d487cd940e3ba7a3c627726b4738699bc413",
+    "total_wall_seconds": 88.15
+  },
+  "setup": {
+    "dataset_backend": "MockBackend (synthetic offline data)",
+    "model_config": "Model_II",
+    "image_shape": [
+      64,
+      64
+    ],
+    "classes": [
+      "no_sub",
+      "cdm",
+      "vortex"
+    ],
+    "images_per_class": 80,
+    "val_frac": 0.2,
+    "n_train": 192,
+    "n_val": 48,
+    "seed": 0,
+    "batch_size": 32,
+    "loss": "cross_entropy",
+    "short_epochs": 8,
+    "full_epochs": 30
+  },
+  "results": [
+    {
+      "name": "cnn_deeper_s4",
+      "family": "cnn",
+      "params_m": 1.367,
+      "short_val_accuracy": 0.3333333333333333,
+      "short_train_accuracy": 0.3333,
+      "short_macro_auc": 0.8333333333333334,
+      "short_train_seconds": 5.23,
+      "full_val_accuracy": 1.0,
+      "full_train_accuracy": 1.0,
+      "full_macro_auc": 1.0,
+      "full_train_seconds": 8.45,
+      "val_accuracy_delta": 0.666667
+    },
+    {
+      "name": "resnet_deep_narrow",
+      "family": "resnet",
+      "params_m": 3.277,
+      "short_val_accuracy": 0.3333333333333333,
+      "short_train_accuracy": 0.3333,
+      "short_macro_auc": 0.7513020833333334,
+      "short_train_seconds": 3.09,
+      "full_val_accuracy": 0.9791666666666666,
+      "full_train_accuracy": 1.0,
+      "full_macro_auc": 1.0,
+      "full_train_seconds": 5.79,
+      "val_accuracy_delta": 0.645833
+    },
+    {
+      "name": "resnet_micro_4stage",
+      "family": "resnet",
+      "params_m": 1.228,
+      "short_val_accuracy": 0.6666666666666666,
+      "short_train_accuracy": 0.7031,
+      "short_macro_auc": 0.9459635416666666,
+      "short_train_seconds": 0.8,
+      "full_val_accuracy": 1.0,
+      "full_train_accuracy": 1.0,
+      "full_macro_auc": 1.0,
+      "full_train_seconds": 2.74,
+      "val_accuracy_delta": 0.333333
+    },
+    {
+      "name": "equivariant_c4_mid",
+      "family": "equivariant",
+      "params_m": 0.287,
+      "short_val_accuracy": 0.6666666666666666,
+      "short_train_accuracy": 0.6615,
+      "short_macro_auc": 1.0,
+      "short_train_seconds": 5.6,
+      "full_val_accuracy": 1.0,
+      "full_train_accuracy": 1.0,
+      "full_macro_auc": 1.0,
+      "full_train_seconds": 18.25,
+      "val_accuracy_delta": 0.333333
+    },
+    {
+      "name": "hybrid_conv2_attn6",
+      "family": "hybrid",
+      "params_m": 4.838,
+      "short_val_accuracy": 0.3333333333333333,
+      "short_train_accuracy": 0.3333,
+      "short_macro_auc": 0.8795572916666666,
+      "short_train_seconds": 6.57,
+      "full_val_accuracy": 1.0,
+      "full_train_accuracy": 1.0,
+      "full_macro_auc": 1.0,
+      "full_train_seconds": 15.8,
+      "val_accuracy_delta": 0.666667
+    },
+    {
+      "name": "vit_small_8b_d192",
+      "family": "vit",
+      "params_m": 3.613,
+      "short_val_accuracy": 0.3333333333333333,
+      "short_train_accuracy": 0.3333,
+      "short_macro_auc": 0.7825520833333334,
+      "short_train_seconds": 3.29,
+      "full_val_accuracy": 0.6875,
+      "full_train_accuracy": 0.599,
+      "full_macro_auc": 0.8463541666666666,
+      "full_train_seconds": 5.61,
+      "val_accuracy_delta": 0.354167
+    },
+    {
+      "name": "mlpmixer_small_8b_d256",
+      "family": "mlpmixer",
+      "params_m": 2.181,
+      "short_val_accuracy": 0.3541666666666667,
+      "short_train_accuracy": 0.3802,
+      "short_macro_auc": 0.779296875,
+      "short_train_seconds": 2.11,
+      "full_val_accuracy": 0.875,
+      "full_train_accuracy": 0.8542,
+      "full_macro_auc": 0.9739583333333334,
+      "full_train_seconds": 4.53,
+      "val_accuracy_delta": 0.520833
+    }
+  ],
+  "summary": {
+    "mean_short_val_accuracy": 0.431548,
+    "mean_full_val_accuracy": 0.934524,
+    "top1_short_val_accuracy": 0.666667,
+    "top1_full_val_accuracy": 1.0,
+    "short_rank_by_val_accuracy": [
+      "equivariant_c4_mid",
+      "resnet_micro_4stage",
+      "mlpmixer_small_8b_d256",
+      "cnn_deeper_s4",
+      "hybrid_conv2_attn6",
+      "resnet_deep_narrow",
+      "vit_small_8b_d192"
+    ],
+    "full_rank_by_val_accuracy": [
+      "cnn_deeper_s4",
+      "equivariant_c4_mid",
+      "hybrid_conv2_attn6",
+      "resnet_micro_4stage",
+      "resnet_deep_narrow",
+      "mlpmixer_small_8b_d256",
+      "vit_small_8b_d192"
+    ],
+    "winner_preserved_val_accuracy": false,
+    "kendall_tau_b_val_accuracy": 0.276026,
+    "spearman_rho_val_accuracy": 0.307711,
+    "mean_short_macro_auc": 0.853144,
+    "mean_full_macro_auc": 0.97433,
+    "short_rank_by_macro_auc": [
+      "equivariant_c4_mid",
+      "resnet_micro_4stage",
+      "hybrid_conv2_attn6",
+      "cnn_deeper_s4",
+      "vit_small_8b_d192",
+      "mlpmixer_small_8b_d256",
+      "resnet_deep_narrow"
+    ],
+    "full_rank_by_macro_auc": [
+      "cnn_deeper_s4",
+      "equivariant_c4_mid",
+      "hybrid_conv2_attn6",
+      "resnet_deep_narrow",
+      "resnet_micro_4stage",
+      "mlpmixer_small_8b_d256",
+      "vit_small_8b_d192"
+    ],
+    "winner_preserved_macro_auc": false,
+    "kendall_tau_b_macro_auc": 0.328976,
+    "spearman_rho_macro_auc": 0.445435
+  },
+  "published_e4_reference": {
+    "note": "Recomputed from existing real-data JSONs in docs/broader_search/ (not re-trained).",
+    "models": [
+      "cnn_deeper_s4",
+      "equivariant_c4_mid",
+      "hybrid_conv2_attn6",
+      "mlpmixer_small_8b_d256",
+      "resnet_deep_narrow",
+      "resnet_micro_4stage",
+      "vit_small_8b_d192"
+    ],
+    "10_vs_25_epochs": {
+      "kendall_tau_b": 0.904762,
+      "spearman_rho": 0.964286
+    },
+    "10_vs_50_epochs": {
+      "kendall_tau_b": 0.619048,
+      "spearman_rho": 0.75
+    }
+  }
+}
