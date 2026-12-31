@@ -73,6 +73,26 @@ def _load_json(rel_path: str) -> dict:
     return json.loads((REPO_ROOT / rel_path).read_text(encoding="utf-8"))
 
 
+def _split_label(*datasets: dict, sources: str = "") -> str:
+    """
+    Describe a group's data split from the fields its run files record.
+
+    The label used to be typed in by hand. A typed label is a claim and a derived one is a fact, and a group whose
+    files disagree is refused here rather than described by whichever one was read last.
+    """
+    splits = {(d["n_train"], d["n_val"], d["seed"], d.get("train_dir", "train")) for d in datasets}
+    if len(splits) != 1:
+        details = "; ".join(
+            f"{d['n_train']} train / {d['n_val']} val, seed {d['seed']}, train_dir {d.get('train_dir', 'train')}"
+            for d in datasets
+        )
+        raise SystemExit(f"the run files in this group record different data splits: {details}")
+    n_train, n_val, seed, train_dir = splits.pop()
+    directory = "" if train_dir == "train" else f"{train_dir}, "
+    label = f"{n_train} train / {n_val} val ({directory}seed {seed})"
+    return f"{label}: {sources}" if sources else label
+
+
 def main() -> int:
     short_25 = _load_json("docs/broader_search/e4_budget_validity.json")
     short_50 = _load_json("docs/broader_search/e4_shortlist_50ep.json")
@@ -138,7 +158,7 @@ def main() -> int:
         ],
         "comparisons": {
             "broader_search_all_7_7200_1800": {
-                "split": "7200 train / 1800 val (seed 0)",
+                "split": _split_label(short_25, short_50, rej_10, rej_25, rej_50),
                 "10_vs_25_epochs": {
                     "val_accuracy": _compare_pair(bs_all_val_10, bs_all_val_25, short_epochs=10, long_epochs=25),
                     "macro_auc": _compare_pair(bs_all_auc_10, bs_all_auc_25, short_epochs=10, long_epochs=25),
@@ -153,7 +173,7 @@ def main() -> int:
                 },
             },
             "broader_search_shortlist_4_7200_1800": {
-                "split": "7200 train / 1800 val (seed 0)",
+                "split": _split_label(short_25, short_50),
                 "10_vs_25_epochs": {
                     "val_accuracy": _compare_pair(bs_short_val_10, bs_short_val_25, short_epochs=10, long_epochs=25),
                 },
@@ -166,7 +186,7 @@ def main() -> int:
                 },
             },
             "broader_search_rejected_3_7200_1800": {
-                "split": "7200 train / 1800 val (seed 0)",
+                "split": _split_label(rej_10, rej_25, rej_50),
                 "10_vs_25_epochs": {
                     "val_accuracy": _compare_pair(bs_rej_val_10, bs_rej_val_25, short_epochs=10, long_epochs=25),
                     "macro_auc": _compare_pair(bs_rej_auc_10, bs_rej_auc_25, short_epochs=10, long_epochs=25),
@@ -181,21 +201,21 @@ def main() -> int:
                 },
             },
             "e4_paper_run_1800_1800": {
-                "split": "1800 train / 1800 val (train_small, seed 0)",
+                "split": _split_label(paper),
                 "10_vs_25_epochs": {
                     "val_accuracy": _compare_pair(paper_val_10, paper_val_25, short_epochs=10, long_epochs=25),
                     "macro_auc": _compare_pair(paper_auc_10, paper_auc_25, short_epochs=10, long_epochs=25),
                 },
             },
             "e4_expB_pilot_7200_1800": {
-                "split": "7200 train / 1800 val (seed 0)",
+                "split": _split_label(expb),
                 "10_vs_25_epochs": {
                     "val_accuracy": _compare_pair(expb_val_10, expb_val_25, short_epochs=10, long_epochs=25),
                     "macro_auc": _compare_pair(expb_auc_10, expb_auc_25, short_epochs=10, long_epochs=25),
                 },
             },
             "pooled_7200_1800_10_vs_25": {
-                "split": "7200 train / 1800 val (seed 0): broader_search_all_7 + e4_expB_pilot",
+                "split": _split_label(short_25, short_50, rej_10, rej_25, rej_50, expb, sources="broader_search_all_7 + e4_expB_pilot"),
                 "10_vs_25_epochs": {
                     "val_accuracy": _compare_pair(pooled_val_10, pooled_val_25, short_epochs=10, long_epochs=25),
                     "macro_auc": _compare_pair(pooled_auc_10, pooled_auc_25, short_epochs=10, long_epochs=25),
